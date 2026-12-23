@@ -1,0 +1,3 @@
+include README.md LICENSE FONTS.md
+recursive-include thumbnail_mcp/fonts *.ttf *.txt
+global-exclude *.pyc

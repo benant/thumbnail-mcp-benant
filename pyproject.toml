@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thumbnail-mcp-benant"
+version = "0.1.0"
+description = "Local MCP server that generates blog/YouTube thumbnails with Pillow"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Han" }]
+keywords = ["mcp", "thumbnail", "image", "blog", "youtube"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+]
+dependencies = ["Pillow>=10.0"]
+
+[project.urls]
+Homepage = "https://github.com/benant/thumbnail-mcp-benant"
+Repository = "https://github.com/benant/thumbnail-mcp-benant"
+
+[project.scripts]
+thumbnail-mcp-benant = "thumbnail_mcp.server:main"
+
+[tool.setuptools]
+packages = ["thumbnail_mcp"]
+
+[tool.setuptools.package-data]
+thumbnail_mcp = ["fonts/*.ttf", "fonts/*.txt"]
