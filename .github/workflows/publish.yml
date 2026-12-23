@@ -1,0 +1,57 @@
+name: Publish to PyPI
+
+# Trusted Publishing (OIDC): no PyPI API token needed.
+# Before the first run, add a "pending publisher" on PyPI with:
+#   project: thumbnail-mcp-benant
+#   owner: benant, repository: thumbnail-mcp-benant
+#   workflow: publish.yml, environment: pypi
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/thumbnail-mcp-benant
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # Font TTFs are gitignored, so a plain CI build would ship a
+      # font-less wheel. Fetch the same OFL fonts the code downloads
+      # at runtime, so the PyPI package really bundles them.
+      - name: Download bundled fonts
+        run: |
+          mkdir -p thumbnail_mcp/fonts
+          base=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fL -o thumbnail_mcp/fonts/BlackHanSans-Regular.ttf "$base/blackhansans/BlackHanSans-Regular.ttf"
+          curl -fL -o thumbnail_mcp/fonts/Jua-Regular.ttf "$base/jua/Jua-Regular.ttf"
+          curl -fL -o thumbnail_mcp/fonts/Gaegu-Regular.ttf "$base/gaegu/Gaegu-Regular.ttf"
+          curl -fL -o thumbnail_mcp/fonts/Gaegu-Bold.ttf "$base/gaegu/Gaegu-Bold.ttf"
+          curl -fL -o thumbnail_mcp/fonts/NotoSansKR.ttf "$base/notosanskr/NotoSansKR%5Bwght%5D.ttf"
+          ls -lh thumbnail_mcp/fonts/
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build package
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          twine check dist/*
+          python - <<'PY'
+          import glob, zipfile
+          wheel = glob.glob("dist/*.whl")[0]
+          names = zipfile.ZipFile(wheel).namelist()
+          fonts = [n for n in names if n.endswith(".ttf")]
+          print("fonts in wheel:", fonts)
+          assert len(fonts) == 5, "wheel is missing bundled fonts"
+          PY
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
